@@ -1,0 +1,50 @@
+# =================================================================
+# ARCHIVO DOCKER COMPOSE PARA LA PILA COMPLETA DE FIRMAEC
+# =================================================================
+version: "3.9"
+
+services:
+  # --- Servicio 1: Base de Datos PostgreSQL 15 ---
+  db:
+    image: postgres:15-alpine
+    container_name: firmaec-db
+    hostname: db
+    environment:
+      POSTGRES_DB: firmadigital
+      POSTGRES_USER: firmadigital
+      POSTGRES_PASSWORD: supersecretpassword
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - firmaec-net
+
+  # --- Servicio 2: Aplicación Payara / FirmaEC ---
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: firmaec-app
+    hostname: app
+    ports:
+      - "8080:8080"  # App
+      - "4848:4848"  # Consola de administración Payara
+    environment:
+      POSTGRES_DB: firmadigital
+      POSTGRES_USER: firmadigital
+      POSTGRES_PASSWORD: supersecretpassword
+    networks:
+      - firmaec-net
+    depends_on:
+      - db
+
+# --- Volumen nombrado para datos de PostgreSQL ---
+volumes:
+  postgres_data:
+    driver: local
+
+# --- Red interna para app y db ---
+networks:
+  firmaec-net:
+    driver: bridge

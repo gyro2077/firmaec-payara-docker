@@ -1,0 +1,17 @@
+# =================================================================
+# SCRIPT DE CONFIGURACIÓN AUTOMÁTICA DE PAYARA PARA FIRMAEC
+# =================================================================
+
+# 1) Pool JDBC para firmadigital-servicio (PostgreSQL en 'db')
+create-jdbc-connection-pool --datasourceclassname org.postgresql.ds.PGSimpleDataSource --restype javax.sql.DataSource --ping=true --property user=firmadigital:password=supersecretpassword:databaseName=firmadigital:serverName=db:portNumber=5432 FirmaDigitalPool
+
+# 2) Recursos JDBC que el WAR espera (JPA / __pm, etc.)
+create-jdbc-resource --connectionpoolid FirmaDigitalPool jdbc/FirmaDigitalDS
+create-jdbc-resource --connectionpoolid FirmaDigitalPool jdbc/FirmaDigitalDS__pm
+
+# 3) Propiedad de sistema para firmadigital-api
+create-system-properties firmadigital-servicio.url=http://app:8080/servicio
+
+# =================================================================
+# FIN DEL SCRIPT
+# =================================================================
